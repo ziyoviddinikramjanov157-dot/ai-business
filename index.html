@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Business Assistant • Full MVP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- QR Code Scanner -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Poppins:wght@500;600&amp;display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .font-display { font-family: 'Poppins', system_ui, sans-serif; }
+        .section-header { font-size: 1.25rem; font-weight: 700; color: #1e2937; }
+        .glass { background: rgba(255,255,255, 0.95); backdrop-filter: blur(20px); }
+        .metric-card { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .metric-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+        .nav-active { color: #0f766e; border-bottom: 3px solid #0f766e; font-weight: 600; }
+        .product-row:hover { background-color: #f8fafc; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <!-- Navbar -->
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-screen-xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-2xl tracking-tight text-slate-900">AI Business</span>
+                        <span class="font-display font-semibold text-xl text-indigo-600">Assistant</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-4" id="nav-auth">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Role Toggle -->
+                <div id="role-toggle" class="hidden ml-6 bg-slate-100 rounded-3xl p-1 text-sm flex">
+                    <button onclick="switchRole('seller')" id="btn-seller"
+                            class="px-6 py-1.5 rounded-3xl font-semibold bg-white shadow">Sotuvchi</button>
+                    <button onclick="switchRole('buyer')" id="btn-buyer"
+                            class="px-6 py-1.5 rounded-3xl font-medium text-slate-600">Xaridor</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero / Welcome -->
+    <div class="max-w-screen-xl mx-auto px-6 pt-8">
+        <div class="flex items-end justify-between">
+            <div>
+                <h1 class="text-4xl font-display font-bold tracking-tight text-slate-900">Xush kelibsiz!</h1>
+                <p class="text-slate-600 mt-1">Kichik biznesingizni aqlli boshqaring</p>
+            </div>
+            <div id="user-welcome" class="hidden text-right">
+                <!-- JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-screen-xl mx-auto px-6 pt-6 pb-12">
+
+        <!-- SELLER VIEW -->
+        <div id="seller-view">
+        
+        <!-- Dashboard Stats -->
+        <div id="dashboard-section">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="section-header">Umumiy ko‘rsatkichlar</h2>
+                <button onclick="loadDashboard()" class="text-sm flex items-center gap-x-2 text-indigo-600 hover:text-indigo-700">
+                    <i class="fa-solid fa-sync"></i> <span>Yangilash</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="stats-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- Record Sale -->
+            <div class="bg-white border rounded-3xl p-6">
+                <div class="flex items-center gap-x-3 mb-4">
+                    <div class="w-9 h-9 bg-emerald-100 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-cash-register text-emerald-600"></i>
+                    </div>
+                    <div class="font-semibold">Sotuvni qayd etish</div>
+                </div>
+                
+                <div class="space-y-3">
+                    <select id="sale-product" class="w-full border px-4 py-3 rounded-2xl text-sm">
+                        <option value="">Mahsulotni tanlang...</option>
+                    </select>
+                    
+                    <div class="flex gap-x-3">
+                        <input type="number" id="sale-quantity" value="1" min="1" 
+                               class="flex-1 border px-4 py-3 rounded-2xl text-sm">
+                        <button onclick="recordSale()" 
+                                class="px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl text-sm">
+                            Sotish
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Product -->
+            <div class="bg-white border rounded-3xl p-6">
+                <div class="flex items-center gap-x-3 mb-4">
+                    <div class="w-9 h-9 bg-blue-100 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-plus text-blue-600"></i>
+                    </div>
+                    <div class="font-semibold">Yangi mahsulot qo‘shish</div>
+                </div>
+                
+                <div class="space-y-3">
+                    <input type="text" id="new-product-name" placeholder="Mahsulot nomi" 
+                           class="w-full border px-4 py-3 rounded-2xl text-sm">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="new-product-price" placeholder="Narxi (so'm)" 
+                               class="border px-4 py-3 rounded-2xl text-sm">
+                        <input type="number" id="new-product-stock" placeholder="Boshlang'ich ombor" value="10"
+                               class="border px-4 py-3 rounded-2xl text-sm">
+                    </div>
+                    <div class="flex gap-x-2">
+                        <button onclick="addProduct()" 
+                                class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl text-sm">
+                            Qo‘shish
+                        </button>
+                        <button onclick="startQRScan()" 
+                                class="px-4 py-3 border border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold rounded-2xl text-sm flex items-center gap-x-2">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span>QR</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant -->
+            <div class="bg-white border rounded-3xl p-6 lg:col-span-1">
+                <div class="flex items-center gap-x-3 mb-4">
+                    <div class="w-9 h-9 bg-violet-100 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-violet-600"></i>
+                    </div>
+                    <div class="font-semibold">AI Yordamchi</div>
+                </div>
+                
+                <div class="text-xs text-slate-500 mb-2">Savol bering:</div>
+                <div class="flex gap-x-2">
+                    <input type="text" id="ai-question" placeholder="Qaysi mahsulot tugab qolmoqda?" 
+                           class="flex-1 border px-4 py-2.5 rounded-2xl text-sm" 
+                           onkeypress="if(event.key === 'Enter') askAI()">
+                    <button onclick="askAI()" 
+                            class="px-5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-sm font-medium">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div id="ai-answer" class="mt-3 text-sm min-h-[60px] text-slate-600"></div>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="bg-white border rounded-3xl overflow-hidden">
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <div class="font-semibold">Mahsulotlar ro‘yxati</div>
+                <button onclick="loadProducts()" class="text-sm text-indigo-600 flex items-center gap-x-1">
+                    <i class="fa-solid fa-sync fa-sm"></i> Yangilash
+                </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50">
+                        <tr class="text-left text-xs text-slate-500">
+                            <th class="px-6 py-3 font-medium">Mahsulot</th>
+                            <th class="px-6 py-3 font-medium">Narxi</th>
+                            <th class="px-6 py-3 font-medium">Omborda</th>
+                            <th class="px-6 py-3 font-medium">Kategoriya</th>
+                            <th class="px-6 py-3 font-medium w-20">Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table" class="text-sm divide-y">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- BUYER VIEW -->
+        <div id="buyer-view" class="hidden">
+            <div class="mb-6">
+                <h2 class="section-header mb-1">Mahsulotlarni ko‘rish va buyurtma berish</h2>
+                <p class="text-sm text-slate-600">Do'kondagi mavjud mahsulotlar</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="buyer-products-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" onclick="if (event.target.id === 'login-modal') hideLoginModal()" 
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-sm mx-4 rounded-3xl p-7">
+            <div class="font-semibold text-xl mb-5">Kirish</div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-medium">Telefon</label>
+                    <input id="login-phone" type="tel" value="+998901234567" class="w-full mt-1 border px-4 py-3 rounded-2xl">
+                </div>
+                <div>
+                    <label class="text-xs font-medium">Parol</label>
+                    <input id="login-password" type="password" value="demo123" class="w-full mt-1 border px-4 py-3 rounded-2xl">
+                </div>
+            </div>
+            
+            <button onclick="loginUser()" class="mt-6 w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-3xl">Kirish</button>
+            
+            <div class="text-center mt-4 text-sm">
+                Hisobingiz yo'qmi? 
+                <button onclick="switchToRegister()" class="text-indigo-600 font-medium">Ro'yxatdan o'tish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" onclick="if (event.target.id === 'register-modal') hideRegisterModal()" 
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-[100]">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-sm mx-4 rounded-3xl p-7">
+            <div class="font-semibold text-xl mb-5">Ro'yxatdan o'tish</div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-medium">To‘liq ism</label>
+                    <input id="reg-name" type="text" value="Azizbek Karimov" class="w-full mt-1 border px-4 py-3 rounded-2xl">
+                </div>
+                <div>
+                    <label class="text-xs font-medium">Telefon</label>
+                    <input id="reg-phone" type="tel" value="+998901234567" class="w-full mt-1 border px-4 py-3 rounded-2xl">
+                </div>
+                <div>
+                    <label class="text-xs font-medium">Parol</label>
+                    <input id="reg-password" type="password" value="demo123" class="w-full mt-1 border px-4 py-3 rounded-2xl">
+                </div>
+            </div>
+            
+            <button onclick="registerUser()" class="mt-6 w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-3xl">Ro'yxatdan o'tish</button>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qr-modal" onclick="if (event.target.id === 'qr-modal') stopQRScan()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[110]">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white w-full max-w-md mx-4 rounded-3xl overflow-hidden">
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <div class="font-semibold">QR kodni skanerlang</div>
+                <button onclick="stopQRScan()" class="text-2xl leading-none text-slate-400 hover:text-slate-600">×</button>
+            </div>
+            
+            <div class="p-6">
+                <div id="qr-reader" class="w-full rounded-2xl overflow-hidden border"></div>
+                <div id="qr-result" class="mt-4 text-sm text-center text-slate-600 min-h-[24px]"></div>
+            </div>
+            
+            <div class="bg-slate-50 px-6 py-4 text-xs text-center text-slate-500">
+                Mahsulot QR kodini kameraga tuting
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:8000/api";
+        let authToken = localStorage.getItem('ai_business_token') || null;
+        let currentUser = null;
+
+        // ==================== AUTH ====================
+        async function registerUser() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+
+            const res = await fetch(`${API_BASE}/register`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ full_name: name, phone, password })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                localStorage.setItem('ai_business_token', data.token);
+                authToken = data.token;
+                hideRegisterModal();
+                await checkAuth();
+                alert("✅ Ro'yxatdan o'tish muvaffaqiyatli!");
+            } else {
+                alert(data.detail || "Xatolik");
+            }
+        }
+
+        async function loginUser() {
+            const phone = document.getElementById('login-phone').value;
+            const password = document.getElementById('login-password').value;
+
+            const res = await fetch(`${API_BASE}/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ phone, password })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                localStorage.setItem('ai_business_token', data.token);
+                authToken = data.token;
+                hideLoginModal();
+                await checkAuth();
+            } else {
+                alert(data.detail || "Login xatosi");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('ai_business_token');
+            authToken = null;
+            location.reload();
+        }
+
+        async function checkAuth() {
+            if (!authToken) {
+                showUnauthenticatedNav();
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/me`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (res.ok) {
+                    currentUser = await res.json();
+                    showAuthenticatedNav();
+                    loadDashboard();
+                    loadProducts();
+                } else {
+                    localStorage.removeItem('ai_business_token');
+                    authToken = null;
+                    showUnauthenticatedNav();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function showAuthenticatedNav() {
+            const nav = document.getElementById('nav-auth');
+            nav.innerHTML = `
+                <div class="flex items-center gap-x-3">
+                    <div class="text-right text-sm">
+                        <div class="font-semibold">${currentUser.full_name}</div>
+                    </div>
+                    <button onclick="logout()" class="px-4 py-1.5 text-sm border rounded-2xl hover:bg-red-50 text-red-600">Chiqish</button>
+                </div>
+            `;
+            // Show role toggle after login
+            document.getElementById('role-toggle').classList.remove('hidden');
+        }
+
+        function showUnauthenticatedNav() {
+            const nav = document.getElementById('nav-auth');
+            nav.innerHTML = `
+                <button onclick="showLoginModal()" class="px-5 py-2 text-sm font-medium border rounded-3xl hover:bg-slate-100">Kirish</button>
+                <button onclick="showRegisterModal()" class="px-5 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-3xl">Ro'yxatdan o'tish</button>
+            `;
+        }
+
+        function showLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('login-modal').classList.add('flex');
+        }
+        function hideLoginModal() {
+            document.getElementById('login-modal').classList.remove('flex');
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+        function showRegisterModal() {
+            hideLoginModal();
+            document.getElementById('register-modal').classList.remove('hidden');
+            document.getElementById('register-modal').classList.add('flex');
+        }
+        function hideRegisterModal() {
+            document.getElementById('register-modal').classList.remove('flex');
+            document.getElementById('register-modal').classList.add('hidden');
+        }
+        function switchToRegister() {
+            hideLoginModal();
+            showRegisterModal();
+        }
+
+        // ==================== DASHBOARD ====================
+        async function loadDashboard() {
+            if (!authToken) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/dashboard`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await res.json();
+
+                const grid = document.getElementById('stats-grid');
+                grid.innerHTML = `
+                    <div class="metric-card bg-white border rounded-3xl p-5">
+                        <div class="text-xs text-slate-500">Mahsulotlar soni</div>
+                        <div class="text-4xl font-bold mt-1 text-slate-900">${data.total_products}</div>
+                    </div>
+                    <div class="metric-card bg-white border rounded-3xl p-5">
+                        <div class="text-xs text-slate-500">Ombordagi qiymat</div>
+                        <div class="text-4xl font-bold mt-1 text-emerald-600">${data.total_stock_value.toLocaleString()} so'm</div>
+                    </div>
+                    <div class="metric-card bg-white border rounded-3xl p-5">
+                        <div class="text-xs text-slate-500">Jami sotuvlar</div>
+                        <div class="text-4xl font-bold mt-1 text-blue-600">${data.total_sales_count}</div>
+                    </div>
+                    <div class="metric-card bg-white border rounded-3xl p-5">
+                        <div class="text-xs text-slate-500">Umumiy daromad</div>
+                        <div class="text-4xl font-bold mt-1 text-violet-600">${data.total_revenue.toLocaleString()} so'm</div>
+                    </div>
+                `;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ==================== PRODUCTS ====================
+        async function loadProducts() {
+            if (!authToken) return;
+
+            const res = await fetch(`${API_BASE}/products`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const products = await res.json();
+
+            const tbody = document.getElementById('products-table');
+            tbody.innerHTML = '';
+
+            if (products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">Hali mahsulot yo'q. Yuqoridan qo'shing.</td></tr>`;
+                return;
+            }
+
+            products.forEach(p => {
+                const row = document.createElement('tr');
+                row.className = 'product-row';
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium">${p.name}</td>
+                    <td class="px-6 py-4 text-emerald-600 font-mono">${p.price.toLocaleString()} so'm</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs rounded-full ${p.stock < 10 ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-600'}">
+                            ${p.stock} ta
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-slate-500">${p.category || '-'}</td>
+                    <td class="px-6 py-4">
+                        <button onclick="quickSell(${p.id})" class="text-xs px-3 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 rounded-xl">Sotish</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Fill sale select
+            const select = document.getElementById('sale-product');
+            select.innerHTML = '<option value="">Mahsulotni tanlang...</option>';
+            products.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.stock} ta)`;
+                select.appendChild(opt);
+            });
+        }
+
+        async function addProduct() {
+            if (!authToken) {
+                alert("Avval kiring!");
+                return;
+            }
+
+            const name = document.getElementById('new-product-name').value;
+            const price = parseFloat(document.getElementById('new-product-price').value);
+            const stock = parseInt(document.getElementById('new-product-stock').value) || 0;
+
+            if (!name || !price) {
+                alert("Nom va narx kiritish shart!");
+                return;
+            }
+
+            const res = await fetch(`${API_BASE}/products`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ name, price, stock, category: "Boshqa" })
+            });
+
+            if (res.ok) {
+                alert("✅ Mahsulot qo'shildi!");
+                document.getElementById('new-product-name').value = '';
+                document.getElementById('new-product-price').value = '';
+                loadProducts();
+                loadDashboard();
+            }
+        }
+
+        async function recordSale() {
+            if (!authToken) return;
+
+            const productId = document.getElementById('sale-product').value;
+            const qty = parseInt(document.getElementById('sale-quantity').value);
+
+            if (!productId || !qty) {
+                alert("Mahsulot va miqdorni tanlang");
+                return;
+            }
+
+            const res = await fetch(`${API_BASE}/sales`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ product_id: parseInt(productId), quantity: qty })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert(`✅ Sotuv qayd etildi! Summa: ${data.total_price.toLocaleString()} so'm`);
+                loadProducts();
+                loadDashboard();
+            } else {
+                alert(data.detail || "Xatolik");
+            }
+        }
+
+        function quickSell(productId) {
+            document.getElementById('sale-product').value = productId;
+            document.getElementById('sale-quantity').value = 1;
+            document.getElementById('sale-product').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== AI ====================
+        async function askAI() {
+            if (!authToken) {
+                alert("Avval tizimga kiring!");
+                return;
+            }
+
+            const question = document.getElementById('ai-question').value.trim();
+            if (!question) return;
+
+            const answerBox = document.getElementById('ai-answer');
+            answerBox.innerHTML = `<span class="text-xs text-slate-400">AI javob berayapti...</span>`;
+
+            try {
+                const res = await fetch(`${API_BASE}/ai/recommendations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ question })
+                });
+                const data = await res.json();
+                answerBox.innerHTML = `<div class="text-sm whitespace-pre-line">${data.answer}</div>`;
+            } catch (e) {
+                answerBox.innerHTML = `<span class="text-red-500 text-xs">Xatolik yuz berdi</span>`;
+            }
+        }
+
+        // ==================== QR CODE SCANNER ====================
+        let html5QrCode = null;
+
+        function startQRScan() {
+            const modal = document.getElementById('qr-modal');
+            const reader = document.getElementById('qr-reader');
+            const resultBox = document.getElementById('qr-result');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            resultBox.innerHTML = '';
+
+            html5QrCode = new Html5Qrcode("qr-reader");
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => {
+                    // QR muvaffaqiyatli o'qildi
+                    handleQRResult(decodedText);
+                },
+                (errorMessage) => {
+                    // Xatolik (har doim keladi, shuning uchun e'tibor bermaymiz)
+                }
+            ).catch(err => {
+                resultBox.innerHTML = `<span class="text-red-500">Kamerani ochib bo'lmadi. Ruxsat bering.</span>`;
+            });
+        }
+
+        function stopQRScan() {
+            const modal = document.getElementById('qr-modal');
+            
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode = null;
+                }).catch(() => {});
+            }
+            
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        function handleQRResult(decodedText) {
+            stopQRScan();
+            
+            let productData = {};
+            
+            // QR kod JSON formatda bo'lishi mumkin
+            try {
+                productData = JSON.parse(decodedText);
+            } catch (e) {
+                // Oddiy matn bo'lsa, nom sifatida qabul qilamiz
+                productData = {
+                    name: decodedText,
+                    price: 0,
+                    barcode: decodedText
+                };
+            }
+
+            // Formani to'ldiramiz
+            document.getElementById('new-product-name').value = productData.name || decodedText;
+            if (productData.price) {
+                document.getElementById('new-product-price').value = productData.price;
+            }
+            if (productData.barcode) {
+                // Barcode ni keyinchalik saqlash uchun (hozircha faqat nom)
+            }
+
+            // Avtomatik qo'shish
+            setTimeout(() => {
+                if (confirm(`"${productData.name || decodedText}" mahsulotini qo'shmoqchimisiz?`)) {
+                    addProductFromQR(productData);
+                }
+            }, 300);
+        }
+
+        async function addProductFromQR(data) {
+            if (!authToken) {
+                alert("Avval kiring!");
+                return;
+            }
+
+            const name = data.name || "Noma'lum mahsulot";
+            const price = data.price || 10000;
+            const stock = 10;
+
+            const res = await fetch(`${API_BASE}/products`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ 
+                    name: name, 
+                    price: price, 
+                    stock: stock, 
+                    category: "QR orqali" 
+                })
+            });
+
+            if (res.ok) {
+                alert("✅ QR kod orqali mahsulot qo'shildi!");
+                loadProducts();
+                loadDashboard();
+            } else {
+                alert("Mahsulot qo'shishda xatolik");
+            }
+        }
+
+        // ==================== ROLE SWITCHING (Seller / Buyer) ====================
+        let currentRole = 'seller';
+
+        function switchRole(role) {
+            currentRole = role;
+
+            const sellerView = document.getElementById('seller-view');
+            const buyerView = document.getElementById('buyer-view');
+            const btnSeller = document.getElementById('btn-seller');
+            const btnBuyer = document.getElementById('btn-buyer');
+
+            if (role === 'seller') {
+                sellerView.classList.remove('hidden');
+                buyerView.classList.add('hidden');
+                btnSeller.classList.add('bg-white', 'shadow');
+                btnBuyer.classList.remove('bg-white', 'shadow');
+            } else {
+                sellerView.classList.add('hidden');
+                buyerView.classList.remove('hidden');
+                btnSeller.classList.remove('bg-white', 'shadow');
+                btnBuyer.classList.add('bg-white', 'shadow');
+                loadBuyerProducts();
+            }
+        }
+
+        async function loadBuyerProducts() {
+            if (!authToken) return;
+
+            const res = await fetch(`${API_BASE}/products`, {
+                headers: { 'Authorization': `Bearer ${authToken}` }
+            });
+            const products = await res.json();
+
+            const grid = document.getElementById('buyer-products-grid');
+            grid.innerHTML = '';
+
+            if (products.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500">Hali mahsulot yo'q</div>`;
+                return;
+            }
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'bg-white border rounded-3xl p-5 flex flex-col';
+                card.innerHTML = `
+                    <div class="flex-1">
+                        <div class="font-semibold text-lg">${p.name}</div>
+                        <div class="text-emerald-600 font-mono mt-1">${p.price.toLocaleString()} so'm</div>
+                        <div class="text-xs mt-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs ${p.stock > 5 ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">
+                                ${p.stock} ta qoldi
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="placeOrder(${p.id}, '${p.name}', ${p.price})" 
+                            class="mt-4 w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-2xl">
+                        Buyurtma berish
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function placeOrder(productId, productName, price) {
+            if (!confirm(`"${productName}" ni buyurtma qilmoqchimisiz?`)) return;
+
+            // Hozircha oddiy alert (keyinchalik orders jadvaliga yozamiz)
+            alert(`✅ Buyurtma qabul qilindi!\n\nMahsulot: ${productName}\nNarxi: ${price.toLocaleString()} so'm\n\nDo'kon egasi tez orada bog'lanadi.`);
+            
+            // Future: Save order to backend
+        }
+
+        // ==================== INIT ====================
+        async function initApp() {
+            await checkAuth();
+            console.log('%c[AI Business Assistant] Full MVP with Seller + Buyer modes initialized', 'color:#4338ca');
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
